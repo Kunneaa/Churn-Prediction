@@ -4,21 +4,20 @@ Bài tập lớn môn **Học máy** — **Bài 1: Học máy với dữ liệu 
 
 | | |
 |---|---|
-| Môn học | Học máy (Machine Learning) — Mã môn học: `<MÃ MÔN>` |
+| Môn học | Học máy (Machine Learning) — Mã môn học: CO3117 |
 | Học kỳ | Học kỳ I, năm học 2026–2027 |
 | Đơn vị | Khoa Khoa học và Kỹ thuật Máy tính, Trường ĐH Bách Khoa – ĐHQG-HCM |
-| Giảng viên hướng dẫn | `<Họ tên GVHD>` — `<email>` |
+| Giảng viên hướng dẫn | Trương Vĩnh Lân |
 | Báo cáo PDF | [`reports/report.pdf`](reports/report.pdf) (nguồn: `reports/report.md`) |
 | Mã nguồn | https://github.com/Kunneaa/Churn-Prediction |
 | Colab notebook | [Mở trên Colab](https://colab.research.google.com/github/Kunneaa/Churn-Prediction/blob/main/notebooks/01-churn-pipeline.ipynb) |
 
 ### Thành viên nhóm
 
-| Họ và tên | MSSV | Email | Đóng góp |
-|---|---|---|---|
-| `<Thành viên 1>` | `<MSSV>` | `<email>` | `<%>` |
-| `<Thành viên 2>` | `<MSSV>` | `<email>` | `<%>` |
-| `<Thành viên 3>` | `<MSSV>` | `<email>` | `<%>` |
+| Họ và tên | MSSV | Email |
+|---|---|---|
+| Nguyễn Trần Gia Bảo | 2352103 | bao.nguyenkunne@hcmut.edu.vn |
+| Vạn Trường Thành | 2353107 | thanh.van081205@hcmut.edu.vn |
 
 ---
 
@@ -67,7 +66,7 @@ uv sync                                        # Python 3.12, phiên bản khoá
 uv run churn --config configs/default.yaml     # tái tạo bảng kết quả, hình 09–14 và features/ (hình EDA 01–08 sinh từ notebook)
 uv run jupyter notebook notebooks/01-churn-pipeline.ipynb   # hoặc chạy notebook
 ```
-Không dùng uv: `pip install -r requirements.txt jupyter`, rồi chạy notebook.
+Không dùng uv: `pip install -r requirements.txt torch jupyter`, rồi chạy notebook (Colab đã có sẵn `torch`).
 
 ### Kiểm tra chất lượng
 ```bash
@@ -166,5 +165,5 @@ chỉnh Nadeau–Bengio):
 - Đặc trưng quan trọng nhất: `mou_Mean`, `change_mou`, `eqpdays`, `months`. Mô hình yếu nhất ở khách 13–24 tháng và khách
   có thiết bị trên 2 năm (`reports/results/exp8_subgroups.csv`).
 
-Thời gian chạy toàn bộ notebook: 17–22 phút trên máy 10 nhân (sklearn 1.9.1, LightGBM 4.7, torch 2.15). Trên Colab (2 CPU) có
-thể lâu hơn vài lần; giảm `stage_sample` / `tuning.sample` trong `configs/default.yaml` nếu cần.
+Thời gian chạy toàn bộ notebook: 17–22 phút trên máy 10 nhân (sklearn 1.9.1, LightGBM 4.7, torch 2.15) và khoảng 1 giờ trên
+Colab CPU (2 vCPU, ≈ 62 phút theo báo cáo); giảm `stage_sample` / `tuning.sample` trong `configs/default.yaml` nếu cần.
