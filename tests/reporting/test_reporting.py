@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
@@ -78,4 +79,5 @@ def test_wide_figures_wrap_into_grid_and_hide_empty_cells():
     sub = pd.DataFrame({"nhóm": ["a"], "n": [5], "roc_auc": [0.6], "recall": [0.5]})
     fig = reporting.plot_subgroups({"x": sub, "y": sub, "z": sub})
     assert fig.axes[0].get_gridspec().get_geometry() == (2, 2)
-    assert [ax.get_visible() for ax in fig.axes] == [True, True, True, False]
+    assert [ax.axison for ax in fig.axes] == [True, True, True, False]
+    plt.close(fig)

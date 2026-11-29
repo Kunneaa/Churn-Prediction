@@ -535,7 +535,7 @@ nhất; bọc thành estimator sklearn nên dùng chung pipeline, CV và chọn 
 
 **Ưu điểm của pipeline.**
 - Cấu hình được ở mọi bước; một `PipelineConfig` mô tả trọn một thí nghiệm, tái tạo được bằng một lệnh
-  (`uv run churn --config configs/default.yaml`; riêng hình EDA 01–08 sinh từ notebook) hoặc *Run all* trên Colab.
+  (`uv run churn --config configs/default.yaml`, sinh cả hình và bảng) hoặc *Run all* trên Colab.
 - Không rò rỉ dữ liệu: mọi phép biến đổi có học tham số nằm trong `sklearn.Pipeline`; tập test chỉ dùng một lần.
 - Kết luận dựa trên khác biệt đã kiểm định thống kê; quy tắc một sai số chuẩn tránh chọn phương án phức tạp vì nhiễu.
 

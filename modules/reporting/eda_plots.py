@@ -8,7 +8,7 @@ from matplotlib.figure import Figure
 
 from modules.datasets import TARGET
 
-from .figures import save_figure
+from .figures import grid, save_figure
 
 
 def plot_missing(df: pd.DataFrame, title: str, save: str | None = None) -> Figure:
@@ -38,19 +38,10 @@ def plot_target(y: pd.Series, save: str | None = None) -> Figure:
     return fig
 
 
-def _grid(n: int, ncols: int, cell: tuple[float, float]) -> tuple[Figure, np.ndarray]:
-    nrows = int(np.ceil(n / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(cell[0] * ncols, cell[1] * nrows))
-    axes = np.atleast_1d(axes).ravel()
-    for ax in axes[n:]:
-        ax.axis("off")
-    return fig, axes
-
-
 def plot_numeric_distributions(
     df: pd.DataFrame, cols: list[str], save: str | None = None
 ) -> Figure:
-    fig, axes = _grid(len(cols), 4, (4, 3))
+    fig, axes = grid(len(cols), 4, (4, 3))
     for ax, col in zip(axes, cols, strict=False):
         lo, hi = df[col].quantile([0.01, 0.99])
         sub = df[df[col].between(lo, hi)]
@@ -84,7 +75,7 @@ def plot_boxplots(df: pd.DataFrame, cols: list[str], save: str | None = None) ->
 def plot_churn_rate_by_category(
     df: pd.DataFrame, cols: list[str], save: str | None = None
 ) -> Figure:
-    fig, axes = _grid(len(cols), 3, (5, 3.2))
+    fig, axes = grid(len(cols), 3, (5, 3.2))
     target = df[TARGET].astype(int)
     for ax, c in zip(axes, cols, strict=False):
         rate = target.groupby(df[c].fillna("NaN")).agg(["mean", "size"]).sort_values("mean")

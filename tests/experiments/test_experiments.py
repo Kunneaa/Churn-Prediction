@@ -183,7 +183,7 @@ def test_eda_figures_saves_all_eight_and_closes_figures(raw, settings_tmp):
 
 
 def test_save_run_info_records_repo_relative_config_and_git_metadata(settings_tmp):
-    path = save_run_info(Path("configs/default.yaml"))
+    path = save_run_info(Path(__file__).resolve().parents[2] / "configs" / "default.yaml")
     assert path == settings_tmp.results_dir / "run_info.json"
     info = json.loads(path.read_text(encoding="utf-8"))
     assert set(info) == {"git_commit", "git_dirty", "config", "created_at"}

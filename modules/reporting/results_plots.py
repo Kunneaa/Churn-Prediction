@@ -8,20 +8,7 @@ from matplotlib.figure import Figure
 from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay
 from sklearn.pipeline import Pipeline
 
-from .figures import save_figure
-
-
-def _grid(n: int, ncols: int, size: tuple[float, float]) -> tuple[Figure, list[Axes]]:
-    """Lưới `n` ô (tối đa `ncols` cột, mỗi ô cỡ `size` inch); ẩn ô thừa."""
-    ncols = min(ncols, n)
-    nrows = -(-n // ncols)
-    fig, axes = plt.subplots(
-        nrows, ncols, figsize=(size[0] * ncols, size[1] * nrows), squeeze=False
-    )
-    flat = list(axes.flat)
-    for ax in flat[n:]:
-        ax.set_visible(False)
-    return fig, flat[:n]
+from .figures import grid, save_figure
 
 
 def plot_comparison(
@@ -81,7 +68,7 @@ def plot_final_models(
 ) -> Figure:
     """ROC curve của nhiều mô hình + confusion matrix (ngưỡng 0.5) của từng mô hình."""
     # lưới tối đa 3 cột: một hàng ngang in vào trang A4 thì chữ quá nhỏ
-    fig, axes = _grid(len(models) + 1, ncols=3, size=(3.8, 3.4))
+    fig, axes = grid(len(models) + 1, 3, (3.8, 3.4))
     for name, m in models.items():
         RocCurveDisplay.from_estimator(m, x_test, y_test, name=name, ax=axes[0])
     axes[0].plot([0, 1], [0, 1], "k--", lw=1)
@@ -138,7 +125,7 @@ def plot_importance(importance: pd.Series, title: str, save: str | None = None) 
 
 def plot_subgroups(tables: dict[str, pd.DataFrame], save: str | None = None) -> Figure:
     """ROC-AUC và recall theo nhóm cho từng cách chia (số mẫu ghi trên cột)."""
-    fig, axes = _grid(len(tables), ncols=2, size=(5.5, 4))
+    fig, axes = grid(len(tables), 2, (5.5, 4))
     for ax, (name, t) in zip(axes, tables.items(), strict=False):
         pos = np.arange(len(t))
         ax.bar(pos - 0.2, t["roc_auc"], 0.4, label="ROC-AUC", color="#4C72B0")

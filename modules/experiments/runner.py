@@ -82,7 +82,8 @@ def save_run_info(config_path: Path) -> Path:
     results_dir = get_settings().results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
     commit = _git_output("rev-parse", "HEAD") or "unknown"
-    status = _git_output("status", "--porcelain")
+    # bỏ qua output của chính lần chạy: dirty chỉ phản ánh code/cấu hình
+    status = _git_output("status", "--porcelain", "--", ".", ":!reports", ":!features")
     info = {
         "git_commit": commit,
         "git_dirty": None if status is None else bool(status),
