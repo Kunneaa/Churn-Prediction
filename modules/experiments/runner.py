@@ -1,11 +1,15 @@
 """Chạy toàn bộ thí nghiệm bằng một lệnh (DS-05) và ghi bảng/hình vào reports/."""
 
+import json
+import subprocess
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from modules.datasets import load_raw
 from modules.modeling import BASELINE
 from modules.preprocessing import load_dataset, subsample_train
 from modules.reporting import (
@@ -18,6 +22,7 @@ from modules.reporting import (
 )
 from modules.shared import get_logger, get_settings
 
+from .eda_stage import eda_figures
 from .error_analysis import error_analysis
 from .holdout_stages import (
     baseline_config,
@@ -41,6 +46,7 @@ from .stages import (
 )
 
 log = get_logger(__name__)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def save_table(df: pd.DataFrame, name: str) -> None:
@@ -50,12 +56,51 @@ def save_table(df: pd.DataFrame, name: str) -> None:
     df.to_csv(results_dir / f"{name}.csv", index=False)
 
 
+def _git_output(*args: str) -> str | None:
+    try:
+        res = subprocess.run(
+            ["git", *args],
+            cwd=_REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return res.stdout.strip()
+
+
+def _config_label(config_path: Path) -> str:
+    resolved = Path(config_path).resolve()
+    if resolved.is_relative_to(_REPO_ROOT):
+        return resolved.relative_to(_REPO_ROOT).as_posix()
+    return resolved.as_posix()
+
+
+def save_run_info(config_path: Path) -> Path:
+    """Ghi thông tin phiên chạy (git commit/dirty, config, thời điểm UTC) ra reports/results/run_info.json."""
+    results_dir = get_settings().results_dir
+    results_dir.mkdir(parents=True, exist_ok=True)
+    commit = _git_output("rev-parse", "HEAD") or "unknown"
+    status = _git_output("status", "--porcelain")
+    info = {
+        "git_commit": commit,
+        "git_dirty": None if status is None else bool(status),
+        "config": _config_label(config_path),
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+    path = results_dir / "run_info.json"
+    path.write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
 def run_all(config_path: Path) -> dict[str, object]:
-    """EDA đã có trong notebook; hàm này tái tạo mọi bảng kết quả, hình đánh giá và đặc trưng."""
+    """Chạy toàn bộ pipeline: sinh hình EDA (01–08), bảng kết quả, hình đánh giá (09–14), đặc trưng và run_info.json."""
     t0 = time.perf_counter()
     s = load_experiment_settings(config_path)
     split = {"test_size": s.test_size, "random_state": s.seed}
     data = load_dataset(treat_hidden_missing=True, **split)
+    eda_figures(load_raw())
     # thí nghiệm so sánh trên mẫu con train (cùng dòng cho cả hai biến thể làm sạch); test giữ nguyên
     stage_data = subsample_train(data, s.stage_sample, s.seed)
     unknown = load_dataset(treat_hidden_missing=False, **split)
@@ -109,6 +154,7 @@ def run_all(config_path: Path) -> dict[str, object]:
     plot_subgroups(groups, save="14_subgroups")
     plt.close("all")
     features = export_stage(best, data)
+    save_run_info(config_path)
     minutes = (time.perf_counter() - t0) / 60
     log.info("Hoàn tất trong %.1f phút; mô hình tốt nhất theo CV: %s", minutes, best_name)
     return {"best_config": best, "final": table, "features": features, "minutes": minutes}

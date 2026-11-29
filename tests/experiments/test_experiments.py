@@ -1,10 +1,17 @@
+import json
+import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
 
 from modules.experiments import (
+    EDA_BOXPLOT_COLUMNS,
+    EDA_CATEGORY_COLUMNS,
+    EDA_KEY_NUMERIC,
     THRESHOLD_RULES,
     TREE,
     ExperimentSettings,
@@ -12,6 +19,7 @@ from modules.experiments import (
     baseline_config,
     best_by_cv,
     customer_groups,
+    eda_figures,
     encoding_stage,
     error_analysis,
     export_stage,
@@ -25,6 +33,8 @@ from modules.experiments import (
     pca_explained_variance,
     pca_stage,
     run_all,
+    save_run_info,
+    save_table,
     scaling_stage,
     selection_stage,
     significance_pairs,
@@ -109,6 +119,10 @@ def test_run_all_end_to_end(settings_tmp, tmp_path):
     summary = run_all(cfg)
     assert {"best_config", "final", "features", "minutes"} <= set(summary)
     assert (settings_tmp.results_dir / "final_test_results.csv").exists()
+    info = json.loads((settings_tmp.results_dir / "run_info.json").read_text(encoding="utf-8"))
+    assert set(info) == {"git_commit", "git_dirty", "config", "created_at"}
+    assert info["config"] == cfg.resolve().as_posix()
+    assert datetime.fromisoformat(info["created_at"]).tzinfo == UTC
 
 
 @pytest.mark.slow
@@ -118,6 +132,14 @@ def test_run_all_regenerates_every_result_figure(settings_tmp, tmp_path):
     run_all(cfg)
     names = {p.stem for p in settings_tmp.figures_dir.glob("*.png")}
     assert {
+        "01_target_distribution",
+        "02_missing_raw",
+        "03_missing_after_clean",
+        "04_numeric_distributions",
+        "05_boxplots",
+        "06_churn_by_category",
+        "07_crclscod",
+        "08_correlation",
         "09_pca_variance",
         "10_models_f1_recall",
         "11_final_roc_confusion",
@@ -126,6 +148,62 @@ def test_run_all_regenerates_every_result_figure(settings_tmp, tmp_path):
         "14_subgroups",
     } <= names
     assert (settings_tmp.results_dir / "exp8_subgroups.csv").exists()
+    assert (settings_tmp.results_dir / "run_info.json").exists()
+
+
+def test_save_table_creates_results_dir_and_writes_csv_without_index(settings_tmp):
+    assert not settings_tmp.results_dir.exists()
+    df = pd.DataFrame({"model": ["logreg", "rf"], "roc_auc": [0.65, 0.7]}, index=["r1", "r2"])
+    save_table(df, "custom_table")
+    path = settings_tmp.results_dir / "custom_table.csv"
+    assert path.exists()
+    assert path.read_text(encoding="utf-8").splitlines()[0] == "model,roc_auc"
+    loaded = pd.read_csv(path)
+    assert list(loaded.columns) == ["model", "roc_auc"]
+    pd.testing.assert_frame_equal(loaded, df.reset_index(drop=True))
+
+
+def test_eda_figures_saves_all_eight_and_closes_figures(raw, settings_tmp):
+    plt.close("all")
+    eda_figures(raw)
+    assert plt.get_fignums() == []
+    assert {p.stem for p in settings_tmp.figures_dir.glob("*.png")} == {
+        "01_target_distribution",
+        "02_missing_raw",
+        "03_missing_after_clean",
+        "04_numeric_distributions",
+        "05_boxplots",
+        "06_churn_by_category",
+        "07_crclscod",
+        "08_correlation",
+    }
+    assert len(EDA_KEY_NUMERIC) == 12
+    assert len(EDA_BOXPLOT_COLUMNS) == 5
+    assert len(EDA_CATEGORY_COLUMNS) == 9
+
+
+def test_save_run_info_records_repo_relative_config_and_git_metadata(settings_tmp):
+    path = save_run_info(Path("configs/default.yaml"))
+    assert path == settings_tmp.results_dir / "run_info.json"
+    info = json.loads(path.read_text(encoding="utf-8"))
+    assert set(info) == {"git_commit", "git_dirty", "config", "created_at"}
+    assert info["config"] == "configs/default.yaml"
+    assert len(info["git_commit"]) == 40
+    assert isinstance(info["git_dirty"], bool)
+    assert datetime.fromisoformat(info["created_at"]).tzinfo == UTC
+
+
+def test_save_run_info_falls_back_to_unknown_on_git_error(settings_tmp, monkeypatch):
+    def _fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(128, "git")
+
+    monkeypatch.setattr(subprocess, "run", _fail)
+    path = save_run_info(Path("configs/default.yaml"))
+    info = json.loads(path.read_text(encoding="utf-8"))
+    assert info["git_commit"] == "unknown"
+    assert info["git_dirty"] is None
+    assert info["config"] == "configs/default.yaml"
+    assert datetime.fromisoformat(info["created_at"]).tzinfo == UTC
 
 
 def test_best_by_cv_uses_model_stage_cv_including_untuned_models():
