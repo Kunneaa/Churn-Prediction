@@ -574,9 +574,11 @@ ma trận chi phí thực tế; thử TabNet hoặc mô hình kết hợp (stack
 | `notebooks/` | `01-churn-pipeline.ipynb` — front-end Colab, chỉ gọi `modules/` và hiển thị |
 | `modules/` | package Python: `datasets`, `preprocessing`, `featurize`, `modeling`, `evaluation`, `reporting`, `experiments`, `app`, `shared` |
 | `reports/` | `figures/` (14 hình), `results/` (bảng CSV mọi thí nghiệm), báo cáo này |
-| `features/` | đặc trưng sau tiền xử lý (fit trên train) dạng `.npy` + `meta.json` |
+| `features/` | đặc trưng sau tiền xử lý (fit trên train): `meta.json`, `y_*.npy`; `X_*.npy` tải theo link bên dưới |
 
-Đặc trưng đã lưu (`X_train.npy`, `X_test.npy`, `y_train.npy`, `y_test.npy`):
+Đặc trưng đã lưu (`X_train.npy`, `X_test.npy`, `y_train.npy`, `y_test.npy`). Do giới hạn 10 MB, file zip nộp bài không kèm
+`X_train.npy`, `X_test.npy`; tải đủ thư mục `features/` tại:
+<https://drive.google.com/file/d/1AY65XLMasxtmCJfnA3bKamKetaAGdHsb/view?usp=sharing>
 
 <p style="break-after:avoid;margin-bottom:2pt"><b>Bảng 18.</b> Đặc trưng đã lưu ở dạng <code>.npy</code></p>
 

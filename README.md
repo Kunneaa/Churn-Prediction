@@ -44,7 +44,7 @@ viễn thông có rời bỏ nhà mạng (`churn = 1`) hay không, gồm đầy 
 | Trang dataset | https://www.kaggle.com/datasets/abhinav89/telecom-customer |
 | Link tải (công khai, không cần đăng nhập) | https://www.kaggle.com/api/v1/datasets/download/abhinav89/telecom-customer |
 | Kích thước | 100.000 khách hàng × 100 cột (78 số, 21 phân loại, 1 nhãn) |
-| Đặc trưng `.npy` | không vào git (khoảng 50–95 MB mỗi biến thể); sinh lại bằng notebook hoặc `uv run churn`, đóng vào file zip nộp bài |
+| Đặc trưng `.npy` | không vào git (khoảng 50–95 MB mỗi biến thể); sinh lại bằng notebook hoặc `uv run churn`; [tải bản đã trích xuất (Google Drive)](https://drive.google.com/file/d/1AY65XLMasxtmCJfnA3bKamKetaAGdHsb/view?usp=sharing) — zip nộp bài không kèm `X_*.npy` do giới hạn 10 MB |
 | Nhãn | `churn` (0/1) — 49,6% churn |
 | Giá trị thiếu | 43 cột có `NaN` (từ 1 dòng đến 49,4% số dòng), cùng các mã unknown `"U"`/`"UNKW"` và `eqpdays < 0` |
 | Cột phân loại | 21 cột; `crclscod` có 54 giá trị (high cardinality) |
