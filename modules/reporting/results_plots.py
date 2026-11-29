@@ -73,7 +73,6 @@ def plot_final_models(
         RocCurveDisplay.from_estimator(m, x_test, y_test, name=name, ax=axes[0])
     axes[0].plot([0, 1], [0, 1], "k--", lw=1)
     axes[0].set_title("ROC curve (tập test)")
-    axes[0].legend(fontsize=6, loc="lower right")
     for ax, (name, m) in zip(axes[1:], models.items(), strict=False):
         ConfusionMatrixDisplay.from_estimator(
             m,
@@ -86,7 +85,11 @@ def plot_final_models(
         )
         ax.grid(False)
         ax.set_title(name, fontsize=10)
+    handles, labels = axes[0].get_legend_handles_labels()
+    axes[0].get_legend().remove()
     fig.tight_layout()
+    # chú giải đặt dưới cả hình (bbox_inches="tight" khi lưu) để đủ lớn khi in
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0), ncols=2, fontsize=11)
     save_figure(fig, save)
     return fig
 
