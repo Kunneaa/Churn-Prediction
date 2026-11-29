@@ -11,6 +11,19 @@ from sklearn.pipeline import Pipeline
 from .figures import save_figure
 
 
+def _grid(n: int, ncols: int, size: tuple[float, float]) -> tuple[Figure, list[Axes]]:
+    """Lưới `n` ô (tối đa `ncols` cột, mỗi ô cỡ `size` inch); ẩn ô thừa."""
+    ncols = min(ncols, n)
+    nrows = -(-n // ncols)
+    fig, axes = plt.subplots(
+        nrows, ncols, figsize=(size[0] * ncols, size[1] * nrows), squeeze=False
+    )
+    flat = list(axes.flat)
+    for ax in flat[n:]:
+        ax.set_visible(False)
+    return fig, flat[:n]
+
+
 def plot_comparison(
     df: pd.DataFrame, metric: str = "cv_roc_auc", title: str = "", ax: Axes | None = None
 ) -> Axes:
@@ -67,16 +80,25 @@ def plot_final_models(
     models: dict[str, Pipeline], x_test: pd.DataFrame, y_test: pd.Series, save: str | None = None
 ) -> Figure:
     """ROC curve của nhiều mô hình + confusion matrix (ngưỡng 0.5) của từng mô hình."""
-    fig, axes = plt.subplots(1, len(models) + 1, figsize=(5 * (len(models) + 1), 4.5))
+    # lưới tối đa 3 cột: một hàng ngang in vào trang A4 thì chữ quá nhỏ
+    fig, axes = _grid(len(models) + 1, ncols=3, size=(3.8, 3.4))
     for name, m in models.items():
         RocCurveDisplay.from_estimator(m, x_test, y_test, name=name, ax=axes[0])
     axes[0].plot([0, 1], [0, 1], "k--", lw=1)
     axes[0].set_title("ROC curve (tập test)")
+    axes[0].legend(fontsize=6, loc="lower right")
     for ax, (name, m) in zip(axes[1:], models.items(), strict=False):
         ConfusionMatrixDisplay.from_estimator(
-            m, x_test, y_test, ax=ax, colorbar=False, display_labels=["No churn", "Churn"]
+            m,
+            x_test,
+            y_test,
+            ax=ax,
+            colorbar=False,
+            display_labels=["No churn", "Churn"],
+            values_format="d",
         )
-        ax.set_title(name)
+        ax.grid(False)
+        ax.set_title(name, fontsize=10)
     fig.tight_layout()
     save_figure(fig, save)
     return fig
@@ -116,18 +138,18 @@ def plot_importance(importance: pd.Series, title: str, save: str | None = None) 
 
 def plot_subgroups(tables: dict[str, pd.DataFrame], save: str | None = None) -> Figure:
     """ROC-AUC và recall theo nhóm cho từng cách chia (số mẫu ghi trên cột)."""
-    fig, axes = plt.subplots(1, len(tables), figsize=(5 * len(tables), 4), squeeze=False)
-    for ax, (name, t) in zip(axes[0], tables.items(), strict=True):
+    fig, axes = _grid(len(tables), ncols=2, size=(5.5, 4))
+    for ax, (name, t) in zip(axes, tables.items(), strict=False):
         pos = np.arange(len(t))
         ax.bar(pos - 0.2, t["roc_auc"], 0.4, label="ROC-AUC", color="#4C72B0")
         ax.bar(pos + 0.2, t["recall"], 0.4, label="recall", color="#DD8452")
         for i, n in enumerate(t["n"]):
             ax.text(i, 0.02, f"n={n}", ha="center", fontsize=8, rotation=90, color="white")
-        ax.set_xticks(pos, t["nhóm"], rotation=45, ha="right")
+        ax.set_xticks(pos, t["nhóm"], rotation=45, ha="right", fontsize=7)
         ax.set_ylim(0, 1)
         ax.set_title(name, fontsize=10)
-    axes[0][0].legend(loc="upper left")
-    fig.suptitle("Chất lượng mô hình theo nhóm khách hàng (tập test)", y=1.02)
+    axes[0].legend(loc="upper left", fontsize=8)
+    fig.suptitle("Chất lượng mô hình theo nhóm khách hàng (tập test)")
     fig.tight_layout()
     save_figure(fig, save)
     return fig
