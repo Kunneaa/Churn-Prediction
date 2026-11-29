@@ -591,7 +591,7 @@ còn mục 5 fit trên mẫu con 30.000 dòng; One-hot chỉ tách cột cho h�
 
 **Chạy trên Colab:** mở link Colab ở trên → *Runtime → Run all*. Cell đầu tự `git clone` mã nguồn và
 `pip install -r requirements.txt`; dữ liệu tự tải từ link Kaggle công khai và giải nén vào `data/raw/`; không mount Google
-Drive. Thời gian chạy: khoảng 17–22 phút trên máy 10 nhân và **khoảng 1 giờ trên Colab CPU** (2 vCPU; đo thực tế ≈ 62 phút).
+Drive. Thời gian chạy: khoảng 17–22 phút trên máy 10 nhân; trên Colab CPU (2 vCPU) dự kiến lâu hơn (chưa đo).
 Nếu cần rút ngắn, có thể giảm `stage_sample` / `tuning.sample` trong `configs/default.yaml` (khi đó số liệu sẽ lệch nhẹ so với
 báo cáo này).
 

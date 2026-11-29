@@ -165,5 +165,5 @@ chỉnh Nadeau–Bengio):
 - Đặc trưng quan trọng nhất: `mou_Mean`, `change_mou`, `eqpdays`, `months`. Mô hình yếu nhất ở khách 13–24 tháng và khách
   có thiết bị trên 2 năm (`reports/results/exp8_subgroups.csv`).
 
-Thời gian chạy toàn bộ notebook: 17–22 phút trên máy 10 nhân (sklearn 1.9.1, LightGBM 4.7, torch 2.15) và khoảng 1 giờ trên
-Colab CPU (2 vCPU, ≈ 62 phút theo báo cáo); giảm `stage_sample` / `tuning.sample` trong `configs/default.yaml` nếu cần.
+Thời gian chạy toàn bộ notebook: 17–22 phút trên máy 10 nhân (sklearn 1.9.1, LightGBM 4.7, torch 2.15). Trên Colab CPU
+(2 vCPU) dự kiến lâu hơn (chưa đo); giảm `stage_sample` / `tuning.sample` trong `configs/default.yaml` nếu cần.
