@@ -63,7 +63,7 @@ Notebook **tự tải và giải nén** dữ liệu vào `data/raw/` — không 
 ### Máy cá nhân (uv)
 ```bash
 uv sync                                        # Python 3.12, phiên bản khoá trong uv.lock
-uv run churn --config configs/default.yaml     # tái tạo bảng kết quả, hình 01–14, features/ và run_info.json
+uv run churn --config configs/default.yaml     # tái tạo bảng kết quả, hình 01–14, features/ và run_info.json (commit cùng CSV)
 uv run jupyter notebook notebooks/01-churn-pipeline.ipynb   # hoặc chạy notebook
 ```
 Không dùng uv: `pip install -r requirements.txt torch jupyter`, rồi chạy notebook (Colab đã có sẵn `torch`).

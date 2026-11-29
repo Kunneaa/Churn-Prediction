@@ -1,4 +1,7 @@
-"""Kiểm khớp số liệu đã in trong README.md và reports/report.md với CSV nguồn trong reports/results/."""
+"""Kiểm số đã in khớp CSV trong reports/results/ (làm tròn nửa lên).
+
+Phạm vi: bảng kết quả của README.md và Bảng 14 của reports/report.md; bảng khác chưa kiểm.
+"""
 
 import csv
 from decimal import ROUND_HALF_UP, Decimal
@@ -53,26 +56,22 @@ def _read_csv_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
-def _assert_rounded_equal(
-    printed: str,
-    csv_value: str,
-    *,
-    row: str,
-    col: str,
-    decimal_comma: bool = False,
-) -> None:
-    if decimal_comma:
-        assert "." not in printed, (
-            f"hàng {row!r}, cột {col!r}: kỳ vọng dấu phẩy thập phân, in={printed!r}, CSV={csv_value!r}"
-        )
-    norm = printed.replace(",", ".") if decimal_comma else printed
-    decimals = len(norm.split(".", 1)[1]) if "." in norm else 0
-    quantum = Decimal(1).scaleb(-decimals)
-    expected = Decimal(csv_value).quantize(quantum, rounding=ROUND_HALF_UP)
-    actual = Decimal(norm)
-    assert actual == expected and str(expected) == norm, (
-        f"hàng {row!r}, cột {col!r}: in={printed!r}, CSV={csv_value!r} (làm tròn={expected})"
+def _rounded(csv_value: str, places: int) -> str:
+    return str(Decimal(csv_value).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+
+
+def _assert_printed(printed: str, expected: str, *, row: str, col: str) -> None:
+    assert printed == expected, (
+        f"hàng {row!r}, cột {col!r}: in={printed!r}, đúng phải là {expected!r}"
     )
+
+
+def _report_number(csv_value: str) -> str:
+    """Định dạng của report.md: 3 chữ số, bỏ số 0 cuối, dấu phẩy thập phân."""
+    text = _rounded(csv_value, 3)
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text.replace(".", ",")
 
 
 def test_readme_results_table_matches_final_test_csv():
@@ -106,15 +105,17 @@ def test_readme_results_table_matches_final_test_csv():
             (3, "Accuracy (0.5)", "accuracy"),
             (4, "F1 (0.5)", "f1"),
         ):
-            _assert_rounded_equal(r[idx], default_row[csv_col], row=label, col=col_label)
+            expected = _rounded(default_row[csv_col], 3)
+            _assert_printed(r[idx], expected, row=label, col=col_label)
 
         if model == "Baseline (Dummy)":
             assert r[5] == "—" and r[6] == "—"
         else:
-            _assert_rounded_equal(r[5], oof_row["threshold"], row=label, col="Ngưỡng OOF")
+            _assert_printed(r[5], _rounded(oof_row["threshold"], 2), row=label, col="Ngưỡng OOF")
             acc_oof, rec_oof = (part.strip() for part in r[6].split("/"))
-            _assert_rounded_equal(acc_oof, oof_row["accuracy"], row=label, col="Accuracy (OOF)")
-            _assert_rounded_equal(rec_oof, oof_row["recall"], row=label, col="Recall (OOF)")
+            accuracy, recall = (_rounded(oof_row[k], 3) for k in ("accuracy", "recall"))
+            _assert_printed(acc_oof, accuracy, row=label, col="Accuracy (OOF)")
+            _assert_printed(rec_oof, recall, row=label, col="Recall (OOF)")
 
 
 def test_report_table14_matches_exp8_subgroups_csv():
@@ -150,10 +151,5 @@ def test_report_table14_matches_exp8_subgroups_csv():
             (6, "Recall", "recall"),
             (7, "ROC-AUC", "roc_auc"),
         ):
-            _assert_rounded_equal(
-                r[idx],
-                csv_row[csv_col],
-                row=row_label,
-                col=col_label,
-                decimal_comma=True,
-            )
+            expected = csv_row[csv_col] if csv_col == "n" else _report_number(csv_row[csv_col])
+            _assert_printed(r[idx], expected, row=row_label, col=col_label)
